@@ -81,7 +81,8 @@ public:
 		bool resolutionPossible = true;
 
 		while (resolutionPossible) {
-			//std::bitset<power3>* newBits = new std::bitset<power3>();
+			std::bitset<power3>* newBits = new std::bitset<power3>();
+
 			resolutionPossible = false;
 			std::array<bool, power2> indicesContained;
 			indicesContained.fill(false);
@@ -92,13 +93,29 @@ public:
 					for (int j = 0; j < N; j++) {
 						if (ternary[j] == DONT_CARE) {
 							if ((*bits)[ternaryChange(i, j, TRUE)] && (*bits)[ternaryChange(i, j, FALSE)]) {
-								(*bits)[i] = true;
+								(*newBits)[i] = true;
 								resolutionPossible = true;
 							}
 						}
 					}
 				}
 			}
+
+			for (long i = 0; i < power3; i++) {
+				if ((*newBits)[i]) {
+					(*bits)[i] = true;
+
+					std::array<int, N> ternary = toTernary(i);
+					for (int j = 0; j < N; j++) {
+						if (ternary[j] == DONT_CARE) {
+							(*bits)[ternaryChange(i, j, TRUE)] = false;
+							(*bits)[ternaryChange(i, j, FALSE)] = false;
+						}
+					}
+				}
+			}
+
+			delete newBits;
 
 			std::cout << "Iteration complete\n";
 		}
