@@ -6,17 +6,9 @@
 #include <cstdint>
 #include <iostream>
 
-template<int A, int B>
-struct getPower
-{
-	static const long value = A * getPower<A, B - 1>::value;
-};
-
-template<int A>
-struct getPower<A, 0>
-{
-	static const long value = 1;
-};
+constexpr int power(int base, unsigned int exp) {
+	return (exp == 0) ? 1 : base * power(base, exp - 1);
+}
 
 enum Literal {
 	FALSE = 0,
@@ -27,11 +19,12 @@ enum Literal {
 template <int N>
 class Function {
 private:
-	static const long power2 = getPower<2, N>::value;
-	static const long power3 = getPower<3, N>::value;
+	static const long power2 = power(2, N);
+	static const long power3 = power(3, N);
 	std::bitset<power3>* bits = new std::bitset<power3>();
 
 public:
+	// creates a new boolean function based on the DNF, given in form of a truth table (the binary representation of the inputs as index)
 	Function(std::array<bool, power2> table) {
 		bits->reset();
 
@@ -40,7 +33,8 @@ public:
 		}
 	}
 
-	std::array<int, N>& toTernary(long n) {
+	// converts an integer into a list of ternary digits
+	std::array<int, N>& toTernaryList(long n) {
 		std::array<int, N> ternary;
 
 		for (int i = 0; i < N; i++) {
@@ -51,6 +45,7 @@ public:
 		return ternary;
 	}
 
+	// converts a binary number into a ternary number with the same digits (digit 2 is impossible)
 	long binaryToTernary(long n) {
 		long power = 1;
 		long ternary = 0;
@@ -65,6 +60,7 @@ public:
 		return ternary;
 	}
 
+	// changes digit index to newDigit in the ternary representation of n
 	long ternaryChange(long n, int index, int newDigit) {
 		long power = 1;
 		long newN = n;
@@ -77,19 +73,18 @@ public:
 		return n - (newN % 3) * power + newDigit * power;
 	}
 
+	// simplifies a function using the Quine-McCluskey algorithm
 	void simplify() {
 		bool resolutionPossible = true;
 
 		while (resolutionPossible) {
 			std::bitset<power3>* newBits = new std::bitset<power3>();
-
 			resolutionPossible = false;
-			std::array<bool, power2> indicesContained;
-			indicesContained.fill(false);
 
+			// for every possibly created term, check if any two terms that could create this term are contained in the function
 			for (long i = 0; i < power3; i++) {
 				if (!(*bits)[i]) {
-					std::array<int, N> ternary = toTernary(i);
+					std::array<int, N> ternary = toTernaryList(i);
 					for (int j = 0; j < N; j++) {
 						if (ternary[j] == DONT_CARE) {
 							if ((*bits)[ternaryChange(i, j, TRUE)] && (*bits)[ternaryChange(i, j, FALSE)]) {
@@ -103,9 +98,10 @@ public:
 
 			for (long i = 0; i < power3; i++) {
 				if ((*newBits)[i]) {
-					(*bits)[i] = true;
+					(*bits)[i] = true; // include newly created terms
 
-					std::array<int, N> ternary = toTernary(i);
+					// delete old terms that created the newly created terms, since they're not prime indicators
+					std::array<int, N> ternary = toTernaryList(i);
 					for (int j = 0; j < N; j++) {
 						if (ternary[j] == DONT_CARE) {
 							(*bits)[ternaryChange(i, j, TRUE)] = false;
@@ -116,12 +112,15 @@ public:
 			}
 
 			delete newBits;
-
 			std::cout << "Iteration complete\n";
 		}
 
 		std::cout << "Complete\n";
 
+		for (long i = 0; i < power3; i++) {
+			if ((*bits)[i]) {
+				std::cout << i << "\n";
+			}
+		}
 	}
-
 };
