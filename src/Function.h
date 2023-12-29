@@ -1,10 +1,9 @@
 #pragma once
-#include <unordered_set>
 #include <bitset>
-#include <cmath>
 #include <array>
 #include <cstdint>
 #include <iostream>
+#include <string>
 
 constexpr int power(int base, unsigned int exp) {
 	return (exp == 0) ? 1 : base * power(base, exp - 1);
@@ -116,10 +115,33 @@ public:
 		}
 
 		std::cout << "Complete\n";
+	}
 
+	std::string termToString(long n) {
+		std::string s = "";
+
+		std::array<int, N> ternary = toTernaryList(n);
+		for (int i = 0; i < N; i++) {
+			switch (ternary[i]) {
+			case FALSE:
+				s += "-x" + std::to_string(i) + " ";
+				break;
+			case TRUE:
+				s += " x" + std::to_string(i) + " ";
+				break;
+			case DONT_CARE:
+				s += "-- ";
+				break;
+			}
+		}
+
+		return s;
+	}
+
+	void print() {
 		for (long i = 0; i < power3; i++) {
 			if ((*bits)[i]) {
-				std::cout << i << "\n";
+				std::cout << termToString(i) << "\n";
 			}
 		}
 	}

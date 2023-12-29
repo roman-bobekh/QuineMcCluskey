@@ -18,6 +18,7 @@ int main() {
 
 	Function<10> func2(table2);
 	func2.simplify();
+	func2.print();
 	
 	/*
 	func2.simplify();
