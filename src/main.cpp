@@ -3,7 +3,7 @@
 #include "Function.h"
 
 int main() {
-	std::array<bool, 1024> table2;
+	std::array<bool, 65536> table2;
 	table2.fill(true);
 
 	/*
@@ -16,7 +16,7 @@ int main() {
 	table2[6] = true;
 	table2[7] = true;*/
 
-	Function<10> func2(table2);
+	Function<16> func2(table2);
 	func2.simplify();
 	func2.print();
 	
