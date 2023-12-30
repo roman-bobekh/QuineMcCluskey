@@ -90,7 +90,16 @@ public:
 	}
 
 	// simplifies a function using the Quine-McCluskey algorithm
-	void simplify() {
+	std::unordered_set<long> simplify() {
+		int termsCount = 0;
+		for (bool minterm : *table) {
+			if (minterm) {
+				termsCount++;
+			}
+		}
+
+		std::cout << "Terms before minimization: " << termsCount << "\n";
+
 		bool resolutionPossible = true;
 
 		for (int it = 0; resolutionPossible; it++) {
@@ -167,7 +176,7 @@ public:
 				mintermsRemaining.insert(i);
 			}
 		}
-		std::cout << "Checking core indicators\n";
+		std::cout << "Fidinng core indicators\n";
 		for (int i = 0; i < power2; i++) {
 			if ((*table)[i]) {
 				long termIndex = -1;
@@ -213,11 +222,14 @@ public:
 		}
 
 		std::cout << "Complete\n";
+		std::cout << "Terms after minimization: " << necessaryTerms.size() << "\n";
 
-		std::cout << necessaryTerms.size() << "\n";
+		return necessaryTerms;
+
+		/*std::cout << necessaryTerms.size() << "\n";
 		for (long term : necessaryTerms) {
 			std::cout << termToString(term) << "\n";
-		}
+		}*/
 	}
 
 	std::string termToString(long n) {
@@ -239,13 +251,5 @@ public:
 		}
 
 		return s;
-	}
-
-	void print() {
-		for (long i = 0; i < power3; i++) {
-			if ((*bits)[i]) {
-				std::cout << termToString(i) << "\n";
-			}
-		}
 	}
 };
