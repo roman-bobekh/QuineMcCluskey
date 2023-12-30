@@ -4,9 +4,10 @@
 #include "Function.h"
 
 int main() {
-	std::array<bool, 65536> table2;
+	std::array<bool, 32768> table2;
 	table2.fill(false);
 
+	
 	table2[0] = true;
 	table2[1] = true;
 	table2[2] = true;
@@ -16,11 +17,11 @@ int main() {
 	table2[6] = true;
 	table2[7] = true;
 
-	//for (int i = 0; i < 256; i++) {
+	//for (int i = 0; i < 32768; i++) {
 	//	table2[i] = (std::rand() % 2) == 0;
 	//}
 
-	Function<16> func2(table2);
+	Function<15> func2(table2);
 	func2.simplify();
 	//func2.print();
 	

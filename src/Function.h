@@ -76,6 +76,19 @@ public:
 		return n - (newN % 3) * power + newDigit * power;
 	}
 
+	bool contains(long term, int minterm) {
+		for (int j = 0; j < N; j++) {
+			if (term % 3 == TRUE && minterm % 2 == FALSE || term % 3 == FALSE && minterm % 2 == TRUE) {
+				return false;
+			}
+
+			term /= 3;
+			minterm /= 2;
+		}
+
+		return true;
+	}
+
 	// simplifies a function using the Quine-McCluskey algorithm
 	void simplify() {
 		bool resolutionPossible = true;
@@ -147,30 +160,6 @@ public:
 			}
 		}
 
-		std::vector<std::bitset<power2>*> indicatorTable;
-		for (long term : (*terms)) {
-			std::bitset<power2>* indices = new std::bitset<power2>();
-			for (int i = 0; i < power2; i++) {
-				long m = term;
-				int n = i;
-				bool isContained = true;
-				for (int j = 0; j < N; j++) {
-					if (m % 3 == TRUE && n % 2 == FALSE || m % 3 == FALSE && n % 2 == TRUE) {
-						isContained = false;
-					}
-
-					m /= 3;
-					n /= 2;
-				}
-
-				if (isContained) {
-					(*indices)[i] = true;
-				}
-			}
-
-			indicatorTable.push_back(indices);
-		}
-
 		std::unordered_set<long> necessaryTerms;
 		std::unordered_set<int> mintermsRemaining;
 		for (int i = 0; i < power2; i++) {
@@ -178,12 +167,12 @@ public:
 				mintermsRemaining.insert(i);
 			}
 		}
-
+		std::cout << "Checking core indicators\n";
 		for (int i = 0; i < power2; i++) {
 			if ((*table)[i]) {
 				long termIndex = -1;
 				for (long j = 0; j < (*terms).size(); j++) {
-					if ((*indicatorTable[j])[i]) {
+					if (contains(j, i)) {
 						if (termIndex == -1) {
 							termIndex = j;
 						}
@@ -198,22 +187,22 @@ public:
 					necessaryTerms.insert((*terms)[termIndex]);
 
 					for (int j = 0; j < power2; j++) {
-						if ((*indicatorTable[termIndex])[j]) {
+						if (contains((*terms)[termIndex], j)) {
 							mintermsRemaining.erase(j);
 						}
 					}
 				}
 			}
 		}
-
+		std::cout << "Choosing prime indicators\n";
 		while (mintermsRemaining.size() > 0) {
 			int minterm = *(mintermsRemaining.begin());
 			for (long i = 0; i < (*terms).size(); i++) {
-				if ((*indicatorTable[i])[minterm]) {
+				if (contains((*terms)[i], minterm)) {
 					necessaryTerms.insert((*terms)[i]);
 
 					for (int j = 0; j < power2; j++) {
-						if ((*indicatorTable[i])[j]) {
+						if (contains((*terms)[i], j)) {
 							mintermsRemaining.erase(j);
 						}
 					}
