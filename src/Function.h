@@ -1,6 +1,8 @@
 #pragma once
 #include <bitset>
 #include <array>
+#include <vector>
+#include <unordered_set>
 #include <cstdint>
 #include <iostream>
 #include <string>
@@ -21,11 +23,13 @@ private:
 	static const long power2 = power(2, N);
 	static const long power3 = power(3, N);
 	std::bitset<power3>* bits = new std::bitset<power3>();
+	std::array<bool, power2>* table;
 
 public:
 	// creates a new boolean function based on the DNF, given in form of a truth table (the binary representation of the inputs as index)
 	Function(std::array<bool, power2> table) {
 		bits->reset();
+		this->table = &table;
 
 		for (long i = 0; i < power2; i++) {
 			(*bits)[binaryToTernary(i)] = table[i];
@@ -136,7 +140,95 @@ public:
 			std::cout << "Iteration complete\n";
 		}
 
+		std::vector<long>* terms = new std::vector<long>();
+		for (long i = 0; i < power3; i++) {
+			if ((*bits)[i]) {
+				(*terms).push_back(i);
+			}
+		}
+
+		std::vector<std::bitset<power2>*> indicatorTable;
+		for (long term : (*terms)) {
+			std::bitset<power2>* indices = new std::bitset<power2>();
+			for (int i = 0; i < power2; i++) {
+				long m = term;
+				int n = i;
+				bool isContained = true;
+				for (int j = 0; j < N; j++) {
+					if (m % 3 == TRUE && n % 2 == FALSE || m % 3 == FALSE && n % 2 == TRUE) {
+						isContained = false;
+					}
+
+					m /= 3;
+					n /= 2;
+				}
+
+				if (isContained) {
+					(*indices)[i] = true;
+				}
+			}
+
+			indicatorTable.push_back(indices);
+		}
+
+		std::unordered_set<long> necessaryTerms;
+		std::unordered_set<int> mintermsRemaining;
+		for (int i = 0; i < power2; i++) {
+			if ((*table)[i]) {
+				mintermsRemaining.insert(i);
+			}
+		}
+
+		for (int i = 0; i < power2; i++) {
+			if ((*table)[i]) {
+				long termIndex = -1;
+				for (long j = 0; j < (*terms).size(); j++) {
+					if ((*indicatorTable[j])[i]) {
+						if (termIndex == -1) {
+							termIndex = j;
+						}
+						else {
+							termIndex = -1;
+							break;
+						}
+					}
+				}
+
+				if (termIndex != -1) {
+					necessaryTerms.insert((*terms)[termIndex]);
+
+					for (int j = 0; j < power2; j++) {
+						if ((*indicatorTable[termIndex])[j]) {
+							mintermsRemaining.erase(j);
+						}
+					}
+				}
+			}
+		}
+
+		while (mintermsRemaining.size() > 0) {
+			int minterm = *(mintermsRemaining.begin());
+			for (long i = 0; i < (*terms).size(); i++) {
+				if ((*indicatorTable[i])[minterm]) {
+					necessaryTerms.insert((*terms)[i]);
+
+					for (int j = 0; j < power2; j++) {
+						if ((*indicatorTable[i])[j]) {
+							mintermsRemaining.erase(j);
+						}
+					}
+
+					break;
+				}
+			}
+		}
+
 		std::cout << "Complete\n";
+
+		std::cout << necessaryTerms.size() << "\n";
+		for (long term : necessaryTerms) {
+			std::cout << termToString(term) << "\n";
+		}
 	}
 
 	std::string termToString(long n) {
