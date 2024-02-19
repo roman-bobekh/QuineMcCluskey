@@ -1,0 +1,125 @@
+#include "Board.h"
+
+Board::Board() 
+{
+	restartGame();
+}
+
+// loads board from binary index (for each spot two bits for x and o) and returns whether index is valid
+bool Board::loadFromIndex(int index) {
+	std::array<bool, 18> binary;
+	for (int i = 17; i >= 0; i--) {
+		binary[i] = index % 2;
+		index /= 2;
+	}
+
+	restartGame();
+
+	int xCount = 0;
+	int oCount = 0;
+	for (int i = 0; i < 9; i++) {
+		if (binary[2 * i] && binary[2 * i + 1]) return false;
+
+		if (binary[2 * i]) {
+			bitboards[X_ID] ^= U16(1) << i;
+			bitboards[EMPTY] ^= U16(1) << i;
+			xCount++;
+		}
+
+		if (binary[2 * i + 1]) {
+			bitboards[O_ID] ^= U16(1) << i;
+			bitboards[EMPTY] ^= U16(1) << i;
+			oCount++;
+		}
+	}
+
+	if (xCount == oCount) {
+		turn = X_ID;
+	}
+	else if (xCount == oCount + 1) {
+		turn = O_ID;
+	}
+	else {
+		return false;
+	}
+
+	if (isDraw() || checkWin() != EMPTY) return false;
+
+	return true;
+}
+
+void Board::restartGame()
+{
+	turn = X_ID;
+
+	// full bitboard for empty squares, empty bitboards for x and o squares
+	bitboards[EMPTY] = (U16(1) << 9) - 1;
+	bitboards[X_ID] = 0;
+	bitboards[O_ID] = 0;
+}
+
+void Board::makeMove(int x, int y)
+{
+	U16 spot = U16(1) << (x + y * 3);
+	bitboards[turn] ^= spot;
+	bitboards[EMPTY] ^= spot;
+
+	turn = (turn == X_ID) ? O_ID : X_ID;
+}
+
+void Board::unmakeMove(int x, int y)
+{
+	turn = (turn == X_ID) ? O_ID : X_ID;
+
+	U16 spot = U16(1) << (x + y * 3);
+	bitboards[turn] ^= spot;
+	bitboards[EMPTY] ^= spot;
+}
+
+bool Board::isTaken(int x, int y) 
+{
+	return (bitboards[EMPTY] & (U16(1) << (x + y * 3))) == 0;
+}
+
+
+int Board::checkWin()
+{
+	// check if bitboards contain winning rows
+	U16 bbX = bitboards[X_ID];
+	if ((bbX & 448) == 448 || // 111000000
+		(bbX & 56) == 56 || // 000111000
+		(bbX & 7) == 7 || // 000000111
+		(bbX & 292) == 292 || // 100100100
+		(bbX & 146) == 146 || // 010010010
+		(bbX & 73) == 73 || // 001001001
+		(bbX & 273) == 273 || // 100010001
+		(bbX & 84) == 84)  // 001010100
+	{
+		return X_ID;
+	}
+
+	U16 bbO = bitboards[O_ID];
+	if ((bbO & 448) == 448 || // 111000000
+		(bbO & 56) == 56 || // 000111000
+		(bbO & 7) == 7 || // 000000111
+		(bbO & 292) == 292 || // 100100100
+		(bbO & 146) == 146 || // 010010010
+		(bbO & 73) == 73 || // 001001001
+		(bbO & 273) == 273 || // 100010001
+		(bbO & 84) == 84)  // 001010100
+	{
+		return O_ID;
+	}
+
+	return EMPTY;
+}
+
+bool Board::isDraw()
+{
+	return bitboards[EMPTY] == 0;
+}
+
+int Board::getTurn()
+{
+	return turn;
+}
