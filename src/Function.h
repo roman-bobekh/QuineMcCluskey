@@ -117,8 +117,8 @@ public:
 		}
 
 		int termsCount = 0;
-		for (bool minterm : *valueTable) {
-			if (minterm) {
+		for (int i = 0; i < power2; i++) {
+			if ((*valueTable)[i] && !((*dontCareTable)[i])) {
 				termsCount++;
 			}
 		}
@@ -196,14 +196,19 @@ public:
 
 		std::unordered_set<long> necessaryTerms;
 		std::unordered_set<int> mintermsRemaining;
+		std::array<bool, power2> bitsRemaining; // minterms remaining but as an array
 		for (int i = 0; i < power2; i++) {
-			if ((*valueTable)[i]) {
+			if ((*valueTable)[i] && !((*dontCareTable)[i])) {
 				mintermsRemaining.insert(i);
+				bitsRemaining[i] = true;
+			}
+			else {
+				bitsRemaining[i] = false;
 			}
 		}
 		std::cout << "Finding core indicators\n";
 		for (int i = 0; i < power2; i++) {
-			if ((*valueTable)[i]) {
+			if (bitsRemaining[i]) {
 				long termIndex = -1;
 				for (long j = 0; j < (*terms).size(); j++) {
 					if (contains(j, i)) {
@@ -223,6 +228,7 @@ public:
 					for (int j = 0; j < power2; j++) {
 						if (contains((*terms)[termIndex], j)) {
 							mintermsRemaining.erase(j);
+							bitsRemaining[j] = false;
 						}
 					}
 				}
