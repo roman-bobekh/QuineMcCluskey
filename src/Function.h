@@ -22,18 +22,36 @@ class Function {
 private:
 	static const long power2 = power(2, N);
 	static const long power3 = power(3, N);
-	std::bitset<power3>* bits = new std::bitset<power3>();
-	std::array<bool, power2>* table;
+	
+	std::array<bool, power2>* valueTable;
+	std::array<bool, power2>* dontCareTable;
 
 public:
-	// creates a new boolean function based on the DNF, given in form of a truth table (the binary representation of the inputs as index)
-	Function(std::array<bool, power2> table) {
-		bits->reset();
-		this->table = &table;
+	Function() {
+		valueTable = new std::array<bool, power2>();
+		dontCareTable = new std::array<bool, power2>();
+		setToConstant(false);
+	}
 
-		for (long i = 0; i < power2; i++) {
-			(*bits)[binaryToTernary(i)] = table[i];
-		}
+	void setToConstant(bool constant) {
+		valueTable->fill(constant);
+		dontCareTable->fill(false);
+	}
+
+	// don't care represented as true in value table and true in don't care table
+	void setToDontCare() {
+		valueTable->fill(true);
+		dontCareTable->fill(true);
+	}
+
+	void setIndexValue(int index, bool value) {
+		(*valueTable)[index] = value;
+		(*dontCareTable)[index] = false;
+	}
+
+	void setIndexDontCare(int index) {
+		(*valueTable)[index] = true;
+		(*dontCareTable)[index] = true;
 	}
 
 	// converts an integer into a list of ternary digits
@@ -89,10 +107,17 @@ public:
 		return true;
 	}
 
-	// simplifies a function using the Quine-McCluskey algorithm
-	std::unordered_set<long> simplify() {
+	// minimizes a function using the Quine-McCluskey algorithm
+	std::unordered_set<long> minimize() {
+		std::bitset<power3>* bits = new std::bitset<power3>();
+		bits->reset();
+
+		for (long i = 0; i < power2; i++) {
+			(*bits)[binaryToTernary(i)] = (*valueTable)[i];
+		}
+
 		int termsCount = 0;
-		for (bool minterm : *table) {
+		for (bool minterm : *valueTable) {
 			if (minterm) {
 				termsCount++;
 			}
@@ -172,13 +197,13 @@ public:
 		std::unordered_set<long> necessaryTerms;
 		std::unordered_set<int> mintermsRemaining;
 		for (int i = 0; i < power2; i++) {
-			if ((*table)[i]) {
+			if ((*valueTable)[i]) {
 				mintermsRemaining.insert(i);
 			}
 		}
-		std::cout << "Fidinng core indicators\n";
+		std::cout << "Finding core indicators\n";
 		for (int i = 0; i < power2; i++) {
-			if ((*table)[i]) {
+			if ((*valueTable)[i]) {
 				long termIndex = -1;
 				for (long j = 0; j < (*terms).size(); j++) {
 					if (contains(j, i)) {
@@ -225,11 +250,13 @@ public:
 		std::cout << "Terms after minimization: " << necessaryTerms.size() << "\n";
 
 		return necessaryTerms;
+	}
 
-		/*std::cout << necessaryTerms.size() << "\n";
-		for (long term : necessaryTerms) {
+	void printMinimized(std::unordered_set<long> indices) {
+		std::cout << indices.size() << "\n";
+		for (long term : indices) {
 			std::cout << termToString(term) << "\n";
-		}*/
+		}
 	}
 
 	std::string termToString(long n) {

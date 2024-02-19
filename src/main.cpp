@@ -4,30 +4,26 @@
 #include "Function.h"
 
 int main() {
-	std::array<bool, 65536> table2;
-	//table2.fill(true);
+	Function<18> func;
+
+	/*
+	func.setIndexValue(0, true);
+	func.setIndexValue(1, true);
+	func.setIndexValue(2, true);
+	func.setIndexValue(3, false);
+	func.setIndexValue(4, false);
+	func.setIndexValue(5, true);
+	func.setIndexValue(6, true);
+	func.setIndexValue(7, true);
+	*/
 
 	
-	/*table2[0] = true;
-	table2[1] = true;
-	table2[2] = true;
-	table2[3] = false;
-	table2[4] = false;
-	table2[5] = true;
-	table2[6] = true;
-	table2[7] = true;*/
-
-	for (int i = 0; i < 65536; i++) {
-		table2[i] = (std::rand() % 2) == 0;
+	for (int i = 0; i < 262144; i++) {
+		func.setIndexValue(i, std::rand() % 2 == 0);
 	}
 
-	Function<16> func2(table2);
-	func2.simplify();
-	//func2.print();
-	
-	/*
-	func2.simplify();
-	func2.print();
+	//func.printMinimized(func.minimize());
+	func.minimize();
 
-	return 0;*/
+	return 0;
 }
