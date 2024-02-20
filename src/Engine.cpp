@@ -42,10 +42,9 @@ int Engine::negaMax(Board* board, int alpha, int beta, int ply)
 
 int Engine::evaluate(Board* board)
 {
-	int win = board->checkWin();
-	if (win == EMPTY) 
+	if (!board->checkWin())
 	{
-		return board->isDraw() ? DRAW : UNDECIDED;
+		return board->checkDraw() ? DRAW : UNDECIDED;
 	} 
 	else 
 	{

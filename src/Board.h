@@ -36,8 +36,8 @@ class Board
 		void unmakeMove(int i);
 		bool isTaken(int i);
 
-		int checkWin();
-		bool isDraw();
+		bool checkWin();
+		bool checkDraw();
 
 		void restartGame();
 

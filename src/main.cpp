@@ -47,7 +47,7 @@ int main() {
 	std::cin >> input;
 
 	int engineId = input == "y" ? O_ID : X_ID;
-	while (board.checkWin() == EMPTY && !board.isDraw()) {
+	while (board.checkWin() == EMPTY && !board.checkDraw()) {
 		if (board.getTurn() != engineId) {
 			std::cout << "Cell: ";
 			std::cin >> input;
@@ -66,7 +66,7 @@ int main() {
 						newDraw = false;
 						newWin = true;
 					}
-					else if (board.isDraw()) {
+					else if (board.checkDraw()) {
 						newDraw = true;
 						newWin = true;
 					}

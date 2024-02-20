@@ -43,7 +43,7 @@ bool Board::loadFromIndex(int index) {
 		return false;
 	}
 
-	if (isDraw() || checkWin() != EMPTY) return false;
+	if (checkDraw() || checkWin() != EMPTY) return false;
 
 	return true;
 }
@@ -98,7 +98,7 @@ bool Board::isTaken(int i)
 }
 
 
-int Board::checkWin()
+bool Board::checkWin()
 {
 	// check if bitboards contain winning rows
 	U16 bbX = bitboards[X_ID];
@@ -111,7 +111,7 @@ int Board::checkWin()
 		(bbX & 273) == 273 || // 100010001
 		(bbX & 84) == 84)  // 001010100
 	{
-		return X_ID;
+		return true;
 	}
 
 	U16 bbO = bitboards[O_ID];
@@ -124,13 +124,13 @@ int Board::checkWin()
 		(bbO & 273) == 273 || // 100010001
 		(bbO & 84) == 84)  // 001010100
 	{
-		return O_ID;
+		return true;
 	}
 
-	return EMPTY;
+	return false;
 }
 
-bool Board::isDraw()
+bool Board::checkDraw()
 {
 	return bitboards[EMPTY] == 0;
 }
