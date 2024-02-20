@@ -15,32 +15,36 @@ bool Board::loadFromIndex(int index) {
 
 	restartGame();
 
-	int xCount = 0;
-	int oCount = 0;
+	int turnCount = 0;
+	int notTurnCount = 0;
 	for (int i = 0; i < 9; i++) {
 		if (binary[2 * i] && binary[2 * i + 1]) return false;
-
-		if (binary[2 * i]) {
-			bitboards[X_ID] ^= U16(1) << i;
-			bitboards[EMPTY] ^= U16(1) << i;
-			xCount++;
-		}
-
-		if (binary[2 * i + 1]) {
-			bitboards[O_ID] ^= U16(1) << i;
-			bitboards[EMPTY] ^= U16(1) << i;
-			oCount++;
-		}
+		if (binary[2 * i]) turnCount++;
+		if (binary[2 * i + 1]) notTurnCount++;
 	}
 
-	if (xCount == oCount) {
+	if (turnCount == notTurnCount) {
 		turn = X_ID;
 	}
-	else if (xCount == oCount + 1) {
+	else if (turnCount == notTurnCount - 1) {
 		turn = O_ID;
 	}
 	else {
 		return false;
+	}
+
+	int notTurn = turn == O_ID ? X_ID : O_ID;
+
+	for (int i = 0; i < 9; i++) {
+		if (binary[2 * i]) {
+			bitboards[turn] ^= U16(1) << i;
+			bitboards[EMPTY] ^= U16(1) << i;
+		}
+
+		if (binary[2 * i + 1]) {
+			bitboards[notTurn] ^= U16(1) << i;
+			bitboards[EMPTY] ^= U16(1) << i;
+		}
 	}
 
 	if (checkDraw() || checkWin() != EMPTY) return false;
@@ -52,11 +56,12 @@ std::array<bool, 18> Board::toBinary() {
 	std::array<bool, 18> binary;
 	binary.fill(false);
 
+	int notTurn = turn == O_ID ? X_ID : O_ID;
 	for (int i = 0; i < 9; i++) {
-		if ((bitboards[X_ID] & (U16(1) << i)) != 0) {
+		if ((bitboards[turn] & (U16(1) << i)) != 0) {
 			binary[2 * i] = true;
 		}
-		if ((bitboards[O_ID] & (U16(1) << i)) != 0) {
+		if ((bitboards[notTurn] & (U16(1) << i)) != 0) {
 			binary[2 * i + 1] = true;
 		}
 	}
