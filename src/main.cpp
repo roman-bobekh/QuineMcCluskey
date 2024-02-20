@@ -41,21 +41,28 @@ int main() {
 	//drawFunction.minimize();
 	//winFunction.minimize();
 	
+	std::string input;
+	std::cout << "Random seed: ";
+	std::cin >> input;
+	unsigned long long randomSeed = std::stoull(input);
+
 	board.restartGame();
 	std::cout << "First move: You (y) or engine (e): ";
-	std::string input;
 	std::cin >> input;
 
 	int engineId = input == "y" ? O_ID : X_ID;
 	while (board.checkWin() == EMPTY && !board.checkDraw()) {
 		if (board.getTurn() != engineId) {
+			int cell;
 			std::cout << "Cell: ";
-			std::cin >> input;
-			board.makeMove(std::stoi(input) - 1);
+			std::cin >> cell;
+			board.makeMove(cell - 1);
 		}
 		else {
 			bool startDraw = drawFunction.evaluate(board.toBinary());
 			bool startWin = winFunction.evaluate(board.toBinary());
+			std::array<int, 9> winIndices;
+			int winCount = 0;
 
 			for (int i = 0; i < 9; i++) {
 				if (!board.isTaken(i)) {
@@ -76,12 +83,16 @@ int main() {
 					}
 
 					if ((startDraw && newDraw) || ((!startDraw) && (!newDraw) && (startWin == newWin))) {
-						break;
+						winIndices[winCount] = i;
+						winCount++;
 					}
 
 					board.unmakeMove(i);
 				}
 			}
+
+			board.makeMove(winIndices[randomSeed % winCount]);
+			randomSeed /= winCount;
 		}
 
 		std::cout << "\n";
