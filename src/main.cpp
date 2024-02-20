@@ -10,11 +10,11 @@ int main() {
 	Board board;
 	Engine engine;
 
-	Function<18> drawFunction;
-	Function<18> winFunction;
+	Function<19> drawFunction;
+	Function<19> winFunction;
 
 	std::cout << "Generating function\n";
-	for (int i = 0; i < 262144; i++) {
+	for (int i = 0; i < 524288; i++) {
 		if (board.loadFromIndex(i)) {
 			int eval = engine.solvePosition(&board);
 			switch (eval) {
@@ -38,8 +38,8 @@ int main() {
 		}
 	}
 
-	MinimizedFunction<18> minDrawFunction = drawFunction.minimize();
-	MinimizedFunction<18> minWinFunction = winFunction.minimize();
+	MinimizedFunction<19> minDrawFunction = drawFunction.minimize();
+	MinimizedFunction<19> minWinFunction = winFunction.minimize();
 
 	minDrawFunction.print();
 	minWinFunction.print();
