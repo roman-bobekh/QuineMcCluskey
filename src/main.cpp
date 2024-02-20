@@ -38,8 +38,8 @@ int main() {
 		}
 	}
 
-	MinimizedFunction<18> minWinFunction = winFunction.minimize();
 	MinimizedFunction<18> minDrawFunction = drawFunction.minimize();
+	MinimizedFunction<18> minWinFunction = winFunction.minimize();
 
 	minDrawFunction.print();
 	minWinFunction.print();
@@ -55,6 +55,8 @@ int main() {
 		std::cin >> input;
 
 		int engineId = input == "y" ? O_ID : X_ID;
+
+		int possibilities = 1;
 		while (board.checkWin() == EMPTY && !board.checkDraw()) {
 			if (board.getTurn() != engineId) {
 				int cell;
@@ -95,6 +97,9 @@ int main() {
 					}
 				}
 
+				std::cout << "Choice out of " << winCount << "\n";
+				possibilities *= winCount;
+
 				board.makeMove(winIndices[randomSeed % winCount]);
 				randomSeed /= winCount;
 			}
@@ -103,6 +108,8 @@ int main() {
 			board.print();
 			std::cout << "\n";
 		}
+
+		std::cout << possibilities << " possiblities\n";
 	}
 
 	return 0;
