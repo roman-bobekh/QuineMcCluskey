@@ -20,11 +20,11 @@ int main() {
 			switch (eval) {
 			case WIN:
 				drawFunction.setIndexValue(i, false);
-				winFunction.setIndexValue(i, true);
+				winFunction.setIndexValue(i, board.getTurn() == O_ID);
 				break;
 			case LOSS:
 				drawFunction.setIndexValue(i, false);
-				winFunction.setIndexValue(i, false);
+				winFunction.setIndexValue(i, board.getTurn() == O_ID);
 				break;
 			case DRAW:
 				drawFunction.setIndexValue(i, true);
@@ -74,7 +74,7 @@ int main() {
 					bool newDraw, newWin;
 					if (board.checkWin() != EMPTY) {
 						newDraw = false;
-						newWin = true;
+						newWin = board.getTurn() == O_ID;
 					}
 					else if (board.checkDraw()) {
 						newDraw = true;
