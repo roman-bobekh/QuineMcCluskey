@@ -6,16 +6,7 @@
 #include <cstdint>
 #include <iostream>
 #include <string>
-
-constexpr int power(int base, unsigned int exp) {
-	return (exp == 0) ? 1 : base * power(base, exp - 1);
-}
-
-enum Literal {
-	FALSE = 0,
-	TRUE = 1,
-	DONT_CARE = 2
-};
+#include "MinimizedFunction.h"
 
 template <int N>
 class Function {
@@ -107,19 +98,8 @@ public:
 		return true;
 	}
 
-	bool evaluate(std::array<bool, N> inputs) {
-		int sum = 0;
-		int value = 1;
-		for (int i = 17; i >= 0; i--) {
-			if (inputs[i]) sum += value;
-			value *= 2;
-		}
-
-		return (*valueTable)[sum];
-	}
-
 	// minimizes a function using the Quine-McCluskey algorithm
-	std::unordered_set<long> minimize() {
+	MinimizedFunction<N> minimize() {
 		std::bitset<power3>* bits = new std::bitset<power3>();
 		bits->reset();
 
@@ -266,34 +246,6 @@ public:
 		std::cout << "Complete\n";
 		std::cout << "Terms after minimization: " << necessaryTerms.size() << "\n";
 
-		return necessaryTerms;
-	}
-
-	void printMinimized(std::unordered_set<long> indices) {
-		std::cout << indices.size() << "\n";
-		for (long term : indices) {
-			std::cout << termToString(term) << "\n";
-		}
-	}
-
-	std::string termToString(long n) {
-		std::string s = "";
-
-		std::array<int, N> ternary = toTernaryList(n);
-		for (int i = 0; i < N; i++) {
-			switch (ternary[i]) {
-			case FALSE:
-				s += "-x" + std::to_string(i) + " ";
-				break;
-			case TRUE:
-				s += " x" + std::to_string(i) + " ";
-				break;
-			case DONT_CARE:
-				s += "-- ";
-				break;
-			}
-		}
-
-		return s;
+		return MinimizedFunction<N>(necessaryTerms);
 	}
 };

@@ -150,6 +150,7 @@
     <ClInclude Include="src\Board.h" />
     <ClInclude Include="src\Engine.h" />
     <ClInclude Include="src\Function.h" />
+    <ClInclude Include="src\MinimizedFunction.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

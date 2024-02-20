@@ -38,8 +38,11 @@ int main() {
 		}
 	}
 
-	//drawFunction.minimize();
-	//winFunction.minimize();
+	MinimizedFunction<18> minDrawFunction = drawFunction.minimize();
+	MinimizedFunction<18> minWinFunction = winFunction.minimize();
+
+	minDrawFunction.print();
+	minWinFunction.print();
 	
 	std::string input;
 	std::cout << "Random seed: ";
@@ -59,8 +62,8 @@ int main() {
 			board.makeMove(cell - 1);
 		}
 		else {
-			bool startDraw = drawFunction.evaluate(board.toBinary());
-			bool startWin = winFunction.evaluate(board.toBinary());
+			bool startDraw = minDrawFunction.evaluate(board.toBinary());
+			bool startWin = minWinFunction.evaluate(board.toBinary());
 			std::array<int, 9> winIndices;
 			int winCount = 0;
 
@@ -78,8 +81,8 @@ int main() {
 						newWin = true;
 					}
 					else {
-						newDraw = drawFunction.evaluate(board.toBinary());
-						newWin = !winFunction.evaluate(board.toBinary());
+						newDraw = minDrawFunction.evaluate(board.toBinary());
+						newWin = !minWinFunction.evaluate(board.toBinary());
 					}
 
 					if ((startDraw && newDraw) || ((!startDraw) && (!newDraw) && (startWin == newWin))) {
