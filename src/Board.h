@@ -30,10 +30,11 @@ class Board
 		Board();
 
 		bool loadFromIndex(int index);
+		std::array<bool, 18> toBinary();
 
-		void makeMove(int x, int y);
-		void unmakeMove(int x, int y);
-		bool isTaken(int x, int y);
+		void makeMove(int i);
+		void unmakeMove(int i);
+		bool isTaken(int i);
 
 		int checkWin();
 		bool isDraw();
@@ -41,4 +42,6 @@ class Board
 		void restartGame();
 
 		int getTurn();
+
+		void print();
 };

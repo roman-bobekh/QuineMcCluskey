@@ -107,6 +107,17 @@ public:
 		return true;
 	}
 
+	bool evaluate(std::array<bool, N> inputs) {
+		int sum = 0;
+		int value = 1;
+		for (int i = 17; i >= 0; i--) {
+			if (inputs[i]) sum += value;
+			value *= 2;
+		}
+
+		return (*valueTable)[sum];
+	}
+
 	// minimizes a function using the Quine-McCluskey algorithm
 	std::unordered_set<long> minimize() {
 		std::bitset<power3>* bits = new std::bitset<power3>();

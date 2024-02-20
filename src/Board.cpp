@@ -48,6 +48,22 @@ bool Board::loadFromIndex(int index) {
 	return true;
 }
 
+std::array<bool, 18> Board::toBinary() {
+	std::array<bool, 18> binary;
+	binary.fill(false);
+
+	for (int i = 0; i < 9; i++) {
+		if ((bitboards[X_ID] & (U16(1) << i)) != 0) {
+			binary[2 * i] = true;
+		}
+		if ((bitboards[O_ID] & (U16(1) << i)) != 0) {
+			binary[2 * i + 1] = true;
+		}
+	}
+
+	return binary;
+}
+
 void Board::restartGame()
 {
 	turn = X_ID;
@@ -58,27 +74,27 @@ void Board::restartGame()
 	bitboards[O_ID] = 0;
 }
 
-void Board::makeMove(int x, int y)
+void Board::makeMove(int i)
 {
-	U16 spot = U16(1) << (x + y * 3);
+	U16 spot = U16(1) << i;
 	bitboards[turn] ^= spot;
 	bitboards[EMPTY] ^= spot;
 
 	turn = (turn == X_ID) ? O_ID : X_ID;
 }
 
-void Board::unmakeMove(int x, int y)
+void Board::unmakeMove(int i)
 {
 	turn = (turn == X_ID) ? O_ID : X_ID;
 
-	U16 spot = U16(1) << (x + y * 3);
+	U16 spot = U16(1) << i;
 	bitboards[turn] ^= spot;
 	bitboards[EMPTY] ^= spot;
 }
 
-bool Board::isTaken(int x, int y) 
+bool Board::isTaken(int i) 
 {
-	return (bitboards[EMPTY] & (U16(1) << (x + y * 3))) == 0;
+	return (bitboards[EMPTY] & (U16(1) << i)) == 0;
 }
 
 
@@ -122,4 +138,18 @@ bool Board::isDraw()
 int Board::getTurn()
 {
 	return turn;
+}
+
+void Board::print()
+{
+	std::cout << "-------\n";
+	for (int i = 0; i < 3; i++) {
+		std::cout << "|";
+		for (int j = 0; j < 3; j++) {
+			U16 spot = U16(1) << (i * 3 + j);
+			std::cout << (((bitboards[X_ID] & spot) != 0) ? "X" : (((bitboards[O_ID] & spot) != 0) ? "O" : " "));
+			std::cout << "|";
+		}
+		std::cout << "\n-------\n";
+	}
 }

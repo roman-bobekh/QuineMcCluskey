@@ -16,25 +16,22 @@ int Engine::negaMax(Board* board, int alpha, int beta, int ply)
 
 	int bestScore = alpha;
 
-	for (int x = 0; x < 3; x++) 
+	for (int i = 0; i < 9; i++) 
 	{
-		for (int y = 0; y < 3; y++)
+		if (!board->isTaken(i)) 
 		{
-			if (!board->isTaken(x, y)) 
+			board->makeMove(i);
+			int score = -negaMax(board, -beta, -bestScore, ply + 1);
+			board->unmakeMove(i);
+
+			if (score > bestScore)
 			{
-				board->makeMove(x, y);
-				int score = -negaMax(board, -beta, -bestScore, ply + 1);
-				board->unmakeMove(x, y);
+				bestScore = score;
 
-				if (score > bestScore)
+				// if this move is guaranteed to not be played, stop analyzing this position
+				if (bestScore >= beta)
 				{
-					bestScore = score;
-
-					// if this move is guaranteed to not be played, stop analyzing this position
-					if (bestScore >= beta)
-					{
-						break;
-					}
+					break;
 				}
 			}
 		}
