@@ -8,7 +8,7 @@ Board::Board()
 // loads board from binary index (for each spot two bits for x and o) and returns whether index is valid
 bool Board::loadFromIndex(int index) {
 	std::array<bool, 18> binary;
-	for (int i = 17; i >= 0; i--) {
+	for (int i = 0; i < 18; i++) {
 		binary[i] = index % 2;
 		index /= 2;
 	}
