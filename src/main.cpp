@@ -2,6 +2,7 @@
 #include <array>
 #include <cstdlib>
 #include <chrono>
+#include <optional>
 #include "Function.h"
 #include "Board.h"
 #include "Engine.h"
@@ -15,43 +16,50 @@ bool evaluateWin(std::array<bool, 18> a) {
 }
 
 int main() {
+	bool training = false;
+
 	Board board;
 	Engine engine;
 
-	Function<18> drawFunction;
-	Function<18> winFunction;
+	std::optional<MinimizedFunction<18>> minDrawFunction;
+	std::optional<MinimizedFunction<18>> minWinFunction;
 
-	std::cout << "Generating function\n";
-	for (int i = 0; i < 262144; i++) {
-		if (board.loadFromIndex(i)) {
-			int eval = engine.solvePosition(&board);
-			switch (eval) {
-			case WIN:
-				drawFunction.setIndexValue(i, false);
-				winFunction.setIndexValue(i, true);
-				break;
-			case LOSS:
-				drawFunction.setIndexValue(i, false);
-				winFunction.setIndexValue(i, false);
-				break;
-			case DRAW:
-				drawFunction.setIndexValue(i, true);
+	if (training) {
+		Function<18> drawFunction;
+		Function<18> winFunction;
+
+		std::cout << "Generating function\n";
+		for (int i = 0; i < 262144; i++) {
+			if (board.loadFromIndex(i)) {
+				int eval = engine.solvePosition(&board);
+				switch (eval) {
+				case WIN:
+					drawFunction.setIndexValue(i, false);
+					winFunction.setIndexValue(i, true);
+					break;
+				case LOSS:
+					drawFunction.setIndexValue(i, false);
+					winFunction.setIndexValue(i, false);
+					break;
+				case DRAW:
+					drawFunction.setIndexValue(i, true);
+					winFunction.setIndexDontCare(i);
+					break;
+				}
+			}
+			else {
+				drawFunction.setIndexDontCare(i);
 				winFunction.setIndexDontCare(i);
-				break;
 			}
 		}
-		else {
-			drawFunction.setIndexDontCare(i);
-			winFunction.setIndexDontCare(i);
-		}
+
+		minDrawFunction = drawFunction.minimize();
+		minWinFunction = winFunction.minimize();
+
+		std::cout << minDrawFunction->toCode() << "\n";
+		std::cout << "\n";
+		std::cout << minWinFunction->toCode() << "\n";
 	}
-
-	//MinimizedFunction<18> minDrawFunction = drawFunction.minimize();
-	//MinimizedFunction<18> minWinFunction = winFunction.minimize();
-
-	//std::cout << minDrawFunction.toCode() << "\n";
-	//std::cout << "\n";
-	//std::cout << minWinFunction.toCode() << "\n";
 	
 	while (true) {
 		std::string input;
@@ -74,10 +82,17 @@ int main() {
 				board.makeMove(cell - 1);
 			}
 			else {
-				//bool startDraw = minDrawFunction.evaluate(board.toBinary());
-				//bool startWin = minWinFunction.evaluate(board.toBinary());
-				bool startDraw = evaluateDraw(board.toBinary());
-				bool startWin = evaluateWin(board.toBinary());
+				bool startDraw, startWin;
+
+				if (training) {
+					startDraw = minDrawFunction->evaluate(board.toBinary());
+					startWin = minWinFunction->evaluate(board.toBinary());
+				}
+				else {
+					startDraw = evaluateDraw(board.toBinary());
+					startWin = evaluateWin(board.toBinary());
+				}
+				
 				std::array<int, 9> winIndices;
 				int winCount = 0;
 
@@ -95,10 +110,14 @@ int main() {
 							newWin = true;
 						}
 						else {
-							//newDraw = minDrawFunction.evaluate(board.toBinary());
-							//newWin = !minWinFunction.evaluate(board.toBinary());
-							newDraw = evaluateDraw(board.toBinary());
-							newWin = !evaluateWin(board.toBinary());
+							if (training) {
+								newDraw = minDrawFunction->evaluate(board.toBinary());
+								newWin = !minWinFunction->evaluate(board.toBinary());
+							}
+							else {
+								newDraw = evaluateDraw(board.toBinary());
+								newWin = !evaluateWin(board.toBinary());
+							}
 						}
 
 						if ((startDraw && newDraw) || ((!startDraw) && (!newDraw) && (startWin == newWin))) {
