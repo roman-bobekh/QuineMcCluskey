@@ -47,7 +47,7 @@ bool Board::loadFromIndex(int index) {
 		}
 	}
 
-	if (checkDraw() || checkWin() != EMPTY) return false;
+	if (checkDraw() || checkWin()) return false;
 
 	return true;
 }

@@ -57,7 +57,7 @@ int main() {
 		int engineId = input == "y" ? O_ID : X_ID;
 
 		int possibilities = 1;
-		while (board.checkWin() == EMPTY && !board.checkDraw()) {
+		while (!board.checkWin() && !board.checkDraw()) {
 			if (board.getTurn() != engineId) {
 				int cell;
 				std::cout << "Cell: ";
@@ -75,7 +75,7 @@ int main() {
 						board.makeMove(i);
 
 						bool newDraw, newWin;
-						if (board.checkWin() != EMPTY) {
+						if (board.checkWin()) {
 							newDraw = false;
 							newWin = true;
 						}

@@ -1,5 +1,6 @@
 #pragma once
 #include <iostream>
+#include <array>
 
 typedef uint16_t U16;
 
@@ -8,18 +9,6 @@ enum IDs {
 	X_ID,
 	O_ID
 };
-
-enum WinFlags
-{
-	HORIZONTAL = 1,
-	VERTICAL = 2,
-	DIAGONAL = 4,
-	ROW0 = 8,
-	ROW1 = 16,
-	ROW2 = 32
-};
-
-#include <array>
 
 class Board
 {
