@@ -7,53 +7,43 @@ Board::Board()
 
 // loads board from binary index (for each spot two bits for x and o) and returns whether index is valid
 bool Board::loadFromIndex(int index) {
-	std::array<bool, 18> binary;
-	for (int i = 0; i < 18; i++) {
+	std::array<bool, 19> binary;
+	for (int i = 0; i < 19; i++) {
 		binary[i] = index % 2;
 		index /= 2;
 	}
 
 	restartGame();
 
+	turn = binary[18] ? X_ID : O_ID;
+	int notTurn = turn == O_ID ? X_ID : O_ID;
 	int turnCount = 0;
 	int notTurnCount = 0;
+
 	for (int i = 0; i < 9; i++) {
 		if (binary[2 * i] && binary[2 * i + 1]) return false;
-		if (binary[2 * i]) turnCount++;
-		if (binary[2 * i + 1]) notTurnCount++;
-	}
 
-	if (turnCount == notTurnCount) {
-		turn = X_ID;
-	}
-	else if (turnCount == notTurnCount - 1) {
-		turn = O_ID;
-	}
-	else {
-		return false;
-	}
-
-	int notTurn = turn == O_ID ? X_ID : O_ID;
-
-	for (int i = 0; i < 9; i++) {
 		if (binary[2 * i]) {
 			bitboards[turn] ^= U16(1) << i;
 			bitboards[EMPTY] ^= U16(1) << i;
+			turnCount++;
 		}
 
 		if (binary[2 * i + 1]) {
 			bitboards[notTurn] ^= U16(1) << i;
 			bitboards[EMPTY] ^= U16(1) << i;
+			notTurnCount++;
 		}
 	}
 
+	if (!(((turnCount == notTurnCount) && (turn == X_ID)) || (((turnCount + 1) == notTurnCount) && (turn == O_ID)))) return false;
 	if (checkDraw() || checkWin()) return false;
 
 	return true;
 }
 
-std::array<bool, 18> Board::toBinary() {
-	std::array<bool, 18> binary;
+std::array<bool, 19> Board::toBinary() {
+	std::array<bool, 19> binary;
 	binary.fill(false);
 
 	int notTurn = turn == O_ID ? X_ID : O_ID;
@@ -65,6 +55,8 @@ std::array<bool, 18> Board::toBinary() {
 			binary[2 * i + 1] = true;
 		}
 	}
+
+	binary[18] = turn == X_ID;
 
 	return binary;
 }

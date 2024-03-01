@@ -19,7 +19,7 @@ class Board
 		Board();
 
 		bool loadFromIndex(int index);
-		std::array<bool, 18> toBinary();
+		std::array<bool, 19> toBinary();
 
 		void makeMove(int i);
 		void unmakeMove(int i);
