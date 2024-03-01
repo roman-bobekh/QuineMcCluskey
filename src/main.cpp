@@ -16,7 +16,7 @@ bool evaluateWin(std::array<bool, 18> a) {
 }
 
 int main() {
-	bool training = false;
+	bool training = true;
 
 	Board board;
 	Engine engine;
@@ -29,7 +29,7 @@ int main() {
 		Function<18> winFunction;
 
 		std::cout << "Generating function\n";
-		for (int i = 0; i < 262144; i++) {
+		for (int i = 0; i < power(2, 18); i++) {
 			if (board.loadFromIndex(i)) {
 				int eval = engine.solvePosition(&board);
 				switch (eval) {
